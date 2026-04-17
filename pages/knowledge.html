@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>知识宇宙 · 王正 · 月之华章</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Serif+SC:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    /* ---- Knowledge Cosmos ---- */
+    .knowledge-cosmos {
+      min-height: 100vh;
+      position: relative;
+      padding: 100px 20px;
+      overflow: hidden;
+    }
+
+    .cosmos-container {
+      position: relative;
+      width: 100%;
+      height: 70vh;
+      min-height: 600px;
+      z-index: 1;
+    }
+
+    #knowledge-graph {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Node styles */
+    .node {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .node:hover {
+      filter: drop-shadow(0 0 15px rgba(200,164,74,0.8));
+    }
+
+    .node-label {
+      font-family: var(--font-cn);
+      font-size: 12px;
+      fill: var(--moon);
+      text-anchor: middle;
+      pointer-events: none;
+      dominant-baseline: middle;
+    }
+
+    .node.level-1 {
+      fill: #C8A44A;
+    }
+
+    .node.level-2 {
+      fill: rgba(200,164,74,0.4);
+    }
+
+    .node.level-3 {
+      fill: rgba(200,164,74,0.15);
+    }
+
+    /* Link styles */
+    .link {
+      stroke: rgba(200,164,74,0.2);
+      stroke-width: 0.8px;
+      stroke-opacity: 0.6;
+    }
+
+    /* Detail Panel */
+    .detail-panel {
+      position: fixed;
+      right: -400px;
+      top: 0;
+      width: 380px;
+      height: 100vh;
+      background: rgba(10,13,26,0.95);
+      border-left: var(--border-gold);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      transition: right 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+      overflow-y: auto;
+    }
+
+    .detail-panel.active {
+      right: 0;
+    }
+
+    .panel-header {
+      padding: 40px 30px 30px;
+      border-bottom: var(--border-faint);
+    }
+
+    .panel-title {
+      font-family: var(--font-cn);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+
+    .panel-subtitle {
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: var(--text-dim);
+    }
+
+    .panel-content {
+      padding: 30px;
+    }
+
+    .article-list {
+      list-style: none;
+    }
+
+    .article-item {
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: var(--border-faint);
+    }
+
+    .article-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .article-item-title {
+      font-family: var(--font-cn);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--moon);
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .article-item-date {
+      font-family: var(--font-display);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+    }
+
+    .article-item-excerpt {
+      font-size: 13px;
+      color: var(--text-body);
+      line-height: 1.7;
+      letter-spacing: 0.05em;
+    }
+
+    .close-panel {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: var(--gold-dim);
+      font-size: 24px;
+      cursor: pointer;
+      transition: color 0.3s var(--transition);
+      z-index: 1001;
+    }
+
+    .close-panel:hover {
+      color: var(--gold);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .knowledge-cosmos {
+        padding: 80px 10px;
+      }
+
+      .cosmos-container {
+        height: 60vh;
+        min-height: 500px;
+      }
+
+      .detail-panel {
+        width: 100%;
+        right: -100%;
+      }
+
+      .node-label {
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Starfield canvas -->
+  <canvas id="canvas-bg"></canvas>
+
+  <!-- Moon atmosphere -->
+  <div class="moon-orb"></div>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <a class="nav-logo" href="../index.html">
+      <!-- Mini sigil SVG -->
+      <svg class="nav-sigil" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" width="38" height="38">
+        <circle cx="19" cy="19" r="17.5" stroke="rgba(200,164,74,0.35)" stroke-width="0.8"/>
+        <circle cx="19" cy="19" r="13" stroke="rgba(200,164,74,0.15)" stroke-width="0.5"/>
+        <!-- Crown 王 motif -->
+        <line x1="11" y1="24" x2="27" y2="24" stroke="#C8A44A" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="19" y1="24" x2="19" y2="14" stroke="#C8A44A" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="11" y1="19" x2="27" y2="19" stroke="rgba(200,164,74,0.5)" stroke-width="0.8" stroke-linecap="round"/>
+        <!-- Divine dots -->
+        <circle cx="11" cy="14" r="1.2" fill="rgba(200,164,74,0.6)"/>
+        <circle cx="19" cy="12" r="1.5" fill="#C8A44A"/>
+        <circle cx="27" cy="14" r="1.2" fill="rgba(200,164,74,0.6)"/>
+        <!-- Libra balance hint -->
+        <line x1="15" y1="27" x2="23" y2="27" stroke="rgba(200,164,74,0.3)" stroke-width="0.6"/>
+        <line x1="19" y1="24" x2="19" y2="27" stroke="rgba(200,164,74,0.25)" stroke-width="0.6"/>
+      </svg>
+      <span class="nav-logo-text">王正</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="../index.html#blog">博文</a></li>
+      <li><a href="../index.html#knowledge">知识库</a></li>
+      <li><a href="../index.html#about">关于我</a></li>
+    </ul>
+  </nav>
+
+  <!-- Knowledge Cosmos -->
+  <div class="knowledge-cosmos">
+    <!-- Knowledge Hero -->
+    <div class="knowledge-hero" style="padding-bottom: 40px;">
+      <div class="knowledge-breadcrumb reveal">
+        <a href="../index.html">王正</a> &nbsp;·&nbsp; Knowledge
+      </div>
+      <h1 class="knowledge-title reveal reveal-delay-1">知识宇宙</h1>
+      <p class="section-sub reveal reveal-delay-2" style="margin-top:16px; margin-bottom:0;">
+        知识是王者的疆域，智慧是统治的利器
+      </p>
+    </div>
+
+    <!-- Cosmos Container -->
+    <div class="cosmos-container reveal reveal-delay-3">
+      <svg id="knowledge-graph"></svg>
+    </div>
+  </div>
+
+  <!-- Detail Panel -->
+  <div class="detail-panel">
+    <button class="close-panel" onclick="closePanel()">×</button>
+    <div class="panel-header">
+      <h3 class="panel-title" id="panelTitle">节点详情</h3>
+      <p class="panel-subtitle" id="panelSubtitle">点击节点查看详情</p>
+    </div>
+    <div class="panel-content">
+      <ul class="article-list" id="articleList">
+        <!-- Articles will be populated here -->
+      </ul>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-brand">月之华章 · 序曲</div>
+    <div class="footer-copy">
+      <p>王正 · WANG ZHENG</p>
+      <p style="margin-top: 6px; font-size: 9px; letter-spacing: 0.25em;">我之所及，皆是疆土</p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+  <script>
+    // Knowledge Graph Data
+    const graphData = {
+      nodes: [
+        // Level 1: Main Topics
+        { id: 1, name: "技术工程", level: 1, radius: 30 },
+        { id: 2, name: "思想哲学", level: 1, radius: 30 },
+        { id: 3, name: "月之感悟", level: 1, radius: 30 },
+        
+        // Level 2: Subtopics
+        { id: 4, name: "系统架构", level: 2, radius: 18, parent: 1 },
+        { id: 5, name: "算法设计", level: 2, radius: 18, parent: 1 },
+        { id: 6, name: "前端技术", level: 2, radius: 18, parent: 1 },
+        { id: 7, name: "后端开发", level: 2, radius: 18, parent: 1 },
+        
+        { id: 8, name: "第一性原理", level: 2, radius: 18, parent: 2 },
+        { id: 9, name: "正义哲学", level: 2, radius: 18, parent: 2 },
+        { id: 10, name: "逻辑思维", level: 2, radius: 18, parent: 2 },
+        
+        { id: 11, name: "月亮与情感", level: 2, radius: 18, parent: 3 },
+        { id: 12, name: "夜晚沉思", level: 2, radius: 18, parent: 3 },
+        { id: 13, name: "宇宙感悟", level: 2, radius: 18, parent: 3 },
+        
+        // Level 3: Notes
+        { id: 14, name: "微服务架构", level: 3, radius: 10, parent: 4 },
+        { id: 15, name: "高可用设计", level: 3, radius: 10, parent: 4 },
+        { id: 16, name: "分布式系统", level: 3, radius: 10, parent: 4 },
+        
+        { id: 17, name: "动态规划", level: 3, radius: 10, parent: 5 },
+        { id: 18, name: "机器学习", level: 3, radius: 10, parent: 5 },
+        
+        { id: 19, name: "React框架", level: 3, radius: 10, parent: 6 },
+        { id: 20, name: "CSS架构", level: 3, radius: 10, parent: 6 },
+        
+        { id: 21, name: "Node.js", level: 3, radius: 10, parent: 7 },
+        { id: 22, name: "数据库设计", level: 3, radius: 10, parent: 7 },
+        
+        { id: 23, name: "本质思考", level: 3, radius: 10, parent: 8 },
+        { id: 24, name: "创新思维", level: 3, radius: 10, parent: 8 },
+        
+        { id: 25, name: "天秤座正义", level: 3, radius: 10, parent: 9 },
+        { id: 26, name: "道德哲学", level: 3, radius: 10, parent: 9 },
+        
+        { id: 27, name: "批判性思维", level: 3, radius: 10, parent: 10 },
+        { id: 28, name: "逻辑推理", level: 3, radius: 10, parent: 10 },
+        
+        { id: 29, name: "月相影响", level: 3, radius: 10, parent: 11 },
+        { id: 30, name: "情感潮汐", level: 3, radius: 10, parent: 11 },
+        
+        { id: 31, name: "夜晚灵感", level: 3, radius: 10, parent: 12 },
+        { id: 32, name: "深度思考", level: 3, radius: 10, parent: 12 },
+        
+        { id: 33, name: "宇宙渺小感", level: 3, radius: 10, parent: 13 },
+        { id: 34, name: "星际探索", level: 3, radius: 10, parent: 13 }
+      ],
+      links: [
+        // Level 1 to Level 2
+        { source: 1, target: 4, strength: 1 },
+        { source: 1, target: 5, strength: 1 },
+        { source: 1, target: 6, strength: 1 },
+        { source: 1, target: 7, strength: 1 },
+        
+        { source: 2, target: 8, strength: 1 },
+        { source: 2, target: 9, strength: 1 },
+        { source: 2, target: 10, strength: 1 },
+        
+        { source: 3, target: 11, strength: 1 },
+        { source: 3, target: 12, strength: 1 },
+        { source: 3, target: 13, strength: 1 },
+        
+        // Level 2 to Level 3
+        { source: 4, target: 14, strength: 0.8 },
+        { source: 4, target: 15, strength: 0.8 },
+        { source: 4, target: 16, strength: 0.8 },
+        
+        { source: 5, target: 17, strength: 0.8 },
+        { source: 5, target: 18, strength: 0.8 },
+        
+        { source: 6, target: 19, strength: 0.8 },
+        { source: 6, target: 20, strength: 0.8 },
+        
+        { source: 7, target: 21, strength: 0.8 },
+        { source: 7, target: 22, strength: 0.8 },
+        
+        { source: 8, target: 23, strength: 0.8 },
+        { source: 8, target: 24, strength: 0.8 },
+        
+        { source: 9, target: 25, strength: 0.8 },
+        { source: 9, target: 26, strength: 0.8 },
+        
+        { source: 10, target: 27, strength: 0.8 },
+        { source: 10, target: 28, strength: 0.8 },
+        
+        { source: 11, target: 29, strength: 0.8 },
+        { source: 11, target: 30, strength: 0.8 },
+        
+        { source: 12, target: 31, strength: 0.8 },
+        { source: 12, target: 32, strength: 0.8 },
+        
+        { source: 13, target: 33, strength: 0.8 },
+        { source: 13, target: 34, strength: 0.8 }
+      ]
+    };
+
+    // Sample articles data
+    const articlesData = {
+      1: [
+        { title: "技术工程的未来发展", date: "2025-03-15", excerpt: "探讨技术工程领域的最新趋势和未来发展方向，包括人工智能、量子计算等前沿技术的应用前景。" },
+        { title: "工程师的思维方式", date: "2025-02-28", excerpt: "分享工程师独特的思维方式，如何通过系统化思考解决复杂问题。" }
+      ],
+      2: [
+        { title: "哲学思想的力量", date: "2025-03-10", excerpt: "哲学思想如何影响我们的日常生活和决策，以及如何通过哲学思考提升自我认知。" },
+        { title: "东西方哲学的融合", date: "2025-02-20", excerpt: "探讨东西方哲学思想的异同，以及如何在现代社会中融合这些思想。" }
+      ],
+      3: [
+        { title: "月亮与人类情感", date: "2025-03-05", excerpt: "研究月亮周期对人类情感和行为的影响，结合科学研究和个人感悟。" },
+        { title: "夜晚的宇宙感悟", date: "2025-02-15", excerpt: "在寂静的夜晚仰望星空，思考人类在宇宙中的位置和意义。" }
+      ],
+      4: [
+        { title: "微服务架构的设计原则", date: "2025-03-12", excerpt: "详细介绍微服务架构的设计原则、最佳实践以及常见挑战的解决方案。" },
+        { title: "服务发现与负载均衡", date: "2025-02-25", excerpt: "深入探讨微服务架构中的服务发现机制和负载均衡策略。" }
+      ],
+      8: [
+        { title: "第一性原理思维的应用", date: "2025-03-08", excerpt: "如何将第一性原理思维应用到日常问题解决和创新过程中。" },
+        { title: "从本质出发的思考方法", date: "2025-02-22", excerpt: "学习如何剥离表面现象，直达问题本质，从而找到更有效的解决方案。" }
+      ],
+      11: [
+        { title: "月相变化与情绪周期", date: "2025-03-03", excerpt: "探索月相变化与人类情绪周期之间的微妙联系，以及如何利用这种联系调整生活节奏。" },
+        { title: "月亮在不同文化中的象征意义", date: "2025-02-18", excerpt: "介绍月亮在不同文化中的象征意义和神话传说，以及这些文化对月亮的独特理解。" }
+      ]
+    };
+
+    // Initialize Knowledge Graph
+    function initKnowledgeGraph() {
+      const svg = d3.select("#knowledge-graph");
+      const width = svg.node().clientWidth;
+      const height = svg.node().clientHeight;
+
+      // Create force simulation
+      const simulation = d3.forceSimulation(graphData.nodes)
+        .force("link", d3.forceLink(graphData.links).id(d => d.id).distance(80).strength(d => d.strength))
+        .force("charge", d3.forceManyBody().strength(-1000))
+        .force("center", d3.forceCenter(width / 2, height / 2))
+        .force("collision", d3.forceCollide().radius(d => d.radius + 5));
+
+      // Create links
+      const link = svg.append("g")
+        .selectAll("line")
+        .data(graphData.links)
+        .enter()
+        .append("line")
+        .attr("class", "link");
+
+      // Create nodes
+      const node = svg.append("g")
+        .selectAll(".node-group")
+        .data(graphData.nodes)
+        .enter()
+        .append("g")
+        .attr("class", "node-group")
+        .call(d3.drag()
+          .on("start", dragstarted)
+          .on("drag", dragged)
+          .on("end", dragended));
+
+      // Add circles to nodes
+      node.append("circle")
+        .attr("class", d => `node level-${d.level}`)
+        .attr("r", d => d.radius)
+        .on("click", function(event, d) {
+          showPanel(d);
+        });
+
+      // Add labels to nodes
+      node.append("text")
+        .attr("class", "node-label")
+        .attr("dy", 4)
+        .text(d => d.name);
+
+      // Update positions on each tick
+      simulation.on("tick", () => {
+        link
+          .attr("x1", d => d.source.x)
+          .attr("y1", d => d.source.y)
+          .attr("x2", d => d.target.x)
+          .attr("y2", d => d.target.y);
+
+        node
+          .attr("transform", d => `translate(${d.x},${d.y})`);
+      });
+
+      // Drag functions
+      function dragstarted(event) {
+        if (!event.active) simulation.alphaTarget(0.3).restart();
+        event.subject.fx = event.subject.x;
+        event.subject.fy = event.subject.y;
+      }
+
+      function dragged(event) {
+        event.subject.fx = event.x;
+        event.subject.fy = event.y;
+      }
+
+      function dragended(event) {
+        if (!event.active) simulation.alphaTarget(0);
+        event.subject.fx = null;
+        event.subject.fy = null;
+      }
+    }
+
+    // Show detail panel
+    function showPanel(node) {
+      const panel = document.querySelector('.detail-panel');
+      const panelTitle = document.getElementById('panelTitle');
+      const panelSubtitle = document.getElementById('panelSubtitle');
+      const articleList = document.getElementById('articleList');
+
+      panelTitle.textContent = node.name;
+      panelSubtitle.textContent = `Level ${node.level} · ${node.parent ? '子节点' : '主节点'}`;
+
+      // Get articles for this node
+      const articles = articlesData[node.id] || [];
+
+      // Clear existing articles
+      articleList.innerHTML = '';
+
+      if (articles.length > 0) {
+        articles.forEach(article => {
+          const li = document.createElement('li');
+          li.className = 'article-item';
+          li.innerHTML = `
+            <h4 class="article-item-title">${article.title}</h4>
+            <p class="article-item-date">${article.date}</p>
+            <p class="article-item-excerpt">${article.excerpt}</p>
+          `;
+          articleList.appendChild(li);
+        });
+      } else {
+        const li = document.createElement('li');
+        li.className = 'article-item';
+        li.innerHTML = `
+          <p class="article-item-excerpt" style="text-align: center;">暂无文章</p>
+        `;
+        articleList.appendChild(li);
+      }
+
+      panel.classList.add('active');
+    }
+
+    // Close detail panel
+    function closePanel() {
+      const panel = document.querySelector('.detail-panel');
+      panel.classList.remove('active');
+    }
+
+    // Initialize on DOM load
+    document.addEventListener('DOMContentLoaded', () => {
+      initKnowledgeGraph();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>博文 · 王正 · 月之华章</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Serif+SC:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .page-hero {
+      padding: 160px 8vw 80px;
+      position: relative;
+      z-index: 1;
+      border-bottom: var(--border-faint);
+    }
+    .breadcrumb {
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 0.35em;
+      color: var(--text-dim);
+      margin-bottom: 24px;
+    }
+    .breadcrumb a { color: var(--gold-dim); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--gold); }
+    .page-title {
+      font-family: var(--font-cn);
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 900;
+      color: var(--moon);
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      background: linear-gradient(135deg, var(--gold-dim), var(--gold), var(--gold-bright));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 40px;
+    }
+    .filter-btn {
+      font-family: var(--font-display);
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      color: var(--text-dim);
+      padding: 8px 18px;
+      border: var(--border-faint);
+      border-radius: 1px;
+      background: none;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.3s var(--transition);
+    }
+    .filter-btn:hover, .filter-btn.active {
+      color: var(--gold);
+      border-color: rgba(200,164,74,0.4);
+      background: rgba(200,164,74,0.04);
+    }
+    .blog-list {
+      padding: 80px 8vw;
+      position: relative;
+      z-index: 1;
+    }
+    .blog-list .blog-grid {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .blog-card-list {
+      display: grid;
+      grid-template-columns: 1fr 2fr auto;
+      gap: 40px;
+      align-items: center;
+      padding: 32px 0;
+      border-bottom: var(--border-faint);
+      text-decoration: none;
+      transition: all 0.4s var(--transition);
+      position: relative;
+    }
+    .blog-card-list::before {
+      content: '';
+      position: absolute;
+      left: -8vw;
+      right: -8vw;
+      top: 0; bottom: 0;
+      background: rgba(200,164,74,0.02);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .blog-card-list:hover::before { opacity: 1; }
+    .blog-card-list:hover .card-title { color: var(--gold-light); }
+    .blog-card-list:hover .card-arrow { transform: translateX(8px); color: var(--gold); }
+    .card-date-col {
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: var(--text-dim);
+    }
+    .card-date-col .card-category {
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas-bg"></canvas>
+  <div class="moon-orb"></div>
+
+  <nav class="nav">
+    <a class="nav-logo" href="../index.html">
+      <svg class="nav-sigil" viewBox="0 0 38 38" fill="none" width="38" height="38">
+        <circle cx="19" cy="19" r="17.5" stroke="rgba(200,164,74,0.35)" stroke-width="0.8"/>
+        <line x1="11" y1="24" x2="27" y2="24" stroke="#C8A44A" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="19" y1="24" x2="19" y2="14" stroke="#C8A44A" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="11" y1="19" x2="27" y2="19" stroke="rgba(200,164,74,0.5)" stroke-width="0.8" stroke-linecap="round"/>
+        <circle cx="19" cy="12" r="1.5" fill="#C8A44A"/>
+      </svg>
+      <span class="nav-logo-text">王正</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="../index.html#blog">博文</a></li>
+      <li><a href="../index.html#knowledge">知识库</a></li>
+      <li><a href="../index.html#about">关于我</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-hero">
+    <div class="breadcrumb reveal">
+      <a href="../index.html">王正</a> &nbsp;·&nbsp; Chronicles
+    </div>
+    <h1 class="page-title reveal reveal-delay-1">博文编年</h1>
+    <p class="section-sub reveal reveal-delay-2" style="margin-top:16px; margin-bottom:0;">
+      思想是唯一真正属于王者的疆域
+    </p>
+    <div class="filter-bar reveal reveal-delay-3">
+      <button class="filter-btn active">全部</button>
+      <button class="filter-btn">思想</button>
+      <button class="filter-btn">技术</button>
+      <button class="filter-btn">沉思</button>
+      <button class="filter-btn">正义</button>
+    </div>
+  </div>
+
+  <div class="blog-list">
+    <a class="blog-card-list reveal" href="#">
+      <div class="card-date-col">
+        <div class="card-category">思想 · Philosophy</div>
+        <div>2025 · 春分</div>
+      </div>
+      <div>
+        <h3 class="card-title">王道与霸道之辨：力量与秩序的永恒张力</h3>
+        <p class="card-excerpt">王道非仅力量，而是一种使万物归位的引力。当天下皆服，非因惧怕，而因信服……</p>
+      </div>
+      <span class="card-arrow">→</span>
+    </a>
+
+    <a class="blog-card-list reveal reveal-delay-1" href="#">
+      <div class="card-date-col">
+        <div class="card-category">技术 · Engineering</div>
+        <div>2025 · 夏至</div>
+      </div>
+      <div>
+        <h3 class="card-title">从混沌到秩序：系统架构中的正道哲学</h3>
+        <p class="card-excerpt">代码如国，架构如法。当每一层边界清晰、职责分明，那种优雅让人心悦……</p>
+      </div>
+      <span class="card-arrow">→</span>
+    </a>
+
+    <a class="blog-card-list reveal reveal-delay-2" href="#">
+      <div class="card-date-col">
+        <div class="card-category">沉思 · Reflections</div>
+        <div>2025 · 秋分</div>
+      </div>
+      <div>
+        <h3 class="card-title">月之华章：在宁静中寻找神性的痕迹</h3>
+        <p class="card-excerpt">月不言而明，静而生辉。INTP的孤独宇宙与ENTP的感染烈焰，如何共存于一体……</p>
+      </div>
+      <span class="card-arrow">→</span>
+    </a>
+
+    <a class="blog-card-list reveal reveal-delay-3" href="#">
+      <div class="card-date-col">
+        <div class="card-category">正义 · Justice</div>
+        <div>2025 · 冬至</div>
+      </div>
+      <div>
+        <h3 class="card-title">天秤座的困境：当完美主义遭遇不公之时</h3>
+        <p class="card-excerpt">世界从不完美，然而追求完美本身便是一种神性的冲动，是天平倾斜时的本能反应……</p>
+      </div>
+      <span class="card-arrow">→</span>
+    </a>
+  </div>
+
+  <footer>
+    <div class="footer-brand">月之华章 · 序曲</div>
+    <div class="footer-copy">
+      <p>王正 · WANG ZHENG</p>
+      <p style="margin-top: 6px; font-size: 9px; letter-spacing: 0.25em;">我之所及，皆是疆土</p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

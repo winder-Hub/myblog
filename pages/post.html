@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第一性原理思维：从本质出发的思考方法 · 王正 · 月之华章</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Serif+SC:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* ---- Progress Bar ---- */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: var(--gold);
+      box-shadow: var(--glow-gold);
+      z-index: 9999;
+      transition: width 0.1s ease;
+    }
+
+    /* ---- Post Container ---- */
+    .post-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 140px 20px 100px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ---- Post Header ---- */
+    .post-header {
+      margin-bottom: 60px;
+      text-align: center;
+    }
+
+    .post-category {
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 0.4em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: inline-block;
+      padding: 6px 16px;
+      border: var(--border-gold);
+      border-radius: 1px;
+    }
+
+    .post-title {
+      font-family: var(--font-cn);
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 700;
+      color: var(--moon);
+      letter-spacing: 0.1em;
+      line-height: 1.3;
+      margin-bottom: 24px;
+    }
+
+    .post-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 30px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      margin-bottom: 40px;
+    }
+
+    .post-date {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .post-author {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .post-divider {
+      width: 40px;
+      height: 1px;
+      background: var(--gold-dim);
+      margin: 0 auto 40px;
+    }
+
+    /* ---- Post Content ---- */
+    .post-content {
+      font-family: var(--font-cn);
+      font-size: 18px;
+      line-height: 2.0;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+    }
+
+    .post-content p {
+      margin-bottom: 2em;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s var(--transition-slow), transform 0.8s var(--transition-slow);
+    }
+
+    .post-content p.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .post-content p:first-child::first-letter {
+      float: left;
+      font-size: 4em;
+      line-height: 1;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 0.1em 0.1em 0 0;
+      text-shadow: var(--glow-gold);
+    }
+
+    .post-content h2 {
+      font-family: var(--font-cn);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--moon);
+      margin: 2.5em 0 1.5em;
+      letter-spacing: 0.1em;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--gold-dim);
+    }
+
+    .post-content h3 {
+      font-family: var(--font-cn);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--gold-light);
+      margin: 2em 0 1em;
+      letter-spacing: 0.08em;
+    }
+
+    .post-content blockquote {
+      border-left: 2px solid var(--gold);
+      padding-left: 24px;
+      margin: 2em 0;
+      font-style: italic;
+      color: var(--text-body);
+    }
+
+    /* ---- Table of Contents ---- */
+    .toc-container {
+      position: fixed;
+      right: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+    }
+
+    .toc-toggle {
+      width: 50px;
+      height: 50px;
+      background: rgba(15,20,40,0.8);
+      border: var(--border-gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s var(--transition);
+      backdrop-filter: blur(4px);
+    }
+
+    .toc-toggle:hover {
+      background: rgba(200,164,74,0.1);
+      box-shadow: var(--glow-gold);
+      transform: scale(1.1);
+    }
+
+    .toc-toggle::before {
+      content: '📑';
+      font-size: 18px;
+    }
+
+    .toc-menu {
+      position: absolute;
+      right: 60px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(10,13,26,0.95);
+      border: var(--border-gold);
+      border-radius: 2px;
+      padding: 24px;
+      min-width: 200px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s var(--transition);
+    }
+
+    .toc-menu.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .toc-title {
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--gold-dim);
+      padding-bottom: 8px;
+    }
+
+    .toc-list {
+      list-style: none;
+    }
+
+    .toc-item {
+      margin-bottom: 12px;
+    }
+
+    .toc-link {
+      color: var(--text-body);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      transition: color 0.3s var(--transition);
+      display: block;
+      padding: 4px 0;
+    }
+
+    .toc-link:hover {
+      color: var(--gold);
+    }
+
+    /* ---- Selection Popup ---- */
+    .selection-popup {
+      position: fixed;
+      z-index: 9999;
+      background: rgba(10,13,26,0.95);
+      border: var(--border-gold);
+      border-radius: 2px;
+      padding: 8px 0;
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s var(--transition);
+    }
+
+    .selection-popup.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .popup-btn {
+      display: block;
+      padding: 6px 16px;
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      transition: all 0.2s var(--transition);
+      cursor: pointer;
+    }
+
+    .popup-btn:hover {
+      background: rgba(200,164,74,0.1);
+    }
+
+    /* ---- Next Post Card ---- */
+    .next-post {
+      margin-top: 80px;
+      padding-top: 40px;
+      border-top: 1px solid var(--gold-dim);
+    }
+
+    .next-post-title {
+      font-family: var(--font-display);
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .next-post-title::before {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: var(--gold-dim);
+    }
+
+    .next-post-card {
+      background: rgba(10,13,26,0.6);
+      border: var(--border-faint);
+      border-radius: 2px;
+      padding: 36px 32px;
+      text-decoration: none;
+      display: block;
+      overflow: hidden;
+      transition: all 0.5s var(--transition);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .next-post-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      opacity: 0;
+      transition: opacity 0.5s var(--transition);
+    }
+
+    .next-post-card:hover {
+      border-color: rgba(200,164,74,0.3);
+      transform: translateY(-4px);
+      background: rgba(15,20,40,0.8);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(200,164,74,0.1);
+    }
+
+    .next-post-card:hover::before {
+      opacity: 1;
+    }
+
+    .next-post-category {
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.4em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .next-post-category::before {
+      content: '';
+      width: 16px;
+      height: 1px;
+      background: var(--gold);
+      box-shadow: 0 0 6px var(--gold);
+    }
+
+    .next-post-card-title {
+      font-family: var(--font-cn);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--moon);
+      line-height: 1.5;
+      margin-bottom: 14px;
+      letter-spacing: 0.05em;
+      transition: color 0.3s;
+    }
+
+    .next-post-card:hover .next-post-card-title {
+      color: var(--gold-light);
+    }
+
+    .next-post-excerpt {
+      font-size: 14px;
+      color: var(--text-body);
+      line-height: 1.8;
+      letter-spacing: 0.05em;
+      margin-bottom: 24px;
+    }
+
+    .next-post-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+    }
+
+    .next-post-arrow {
+      font-size: 18px;
+      color: var(--gold-dim);
+      transition: all 0.4s var(--transition);
+    }
+
+    .next-post-card:hover .next-post-arrow {
+      color: var(--gold);
+      transform: translateX(6px);
+    }
+
+    /* ---- Theme-specific Backgrounds ---- */
+    body[data-theme="philosophy"]::before {
+      content: '';
+      position: fixed;
+      top: -20%;
+      right: -20%;
+      width: 50%;
+      height: 50%;
+      background: radial-gradient(circle, rgba(106,15,24,0.1) 0%, transparent 70%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body[data-theme="tech"]::before {
+      content: '';
+      position: fixed;
+      top: -20%;
+      right: -20%;
+      width: 50%;
+      height: 50%;
+      background: radial-gradient(circle, rgba(122,100,192,0.1) 0%, transparent 70%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body[data-theme="moon"]::before {
+      content: '';
+      position: fixed;
+      top: -20%;
+      right: -20%;
+      width: 50%;
+      height: 50%;
+      background: radial-gradient(circle, rgba(234,229,213,0.1) 0%, transparent 70%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 768px) {
+      .post-container {
+        padding: 100px 20px 80px;
+      }
+
+      .post-meta {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .toc-container {
+        right: 20px;
+      }
+
+      .toc-menu {
+        right: 50px;
+        min-width: 180px;
+        padding: 16px;
+      }
+
+      .post-content {
+        font-size: 16px;
+      }
+
+      .post-content p:first-child::first-letter {
+        font-size: 3em;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .toc-container {
+        position: fixed;
+        right: 15px;
+        top: auto;
+        bottom: 20px;
+        transform: none;
+      }
+
+      .toc-menu {
+        right: 0;
+        top: -200px;
+        transform: none;
+      }
+
+      .next-post-card {
+        padding: 24px 20px;
+      }
+    }
+  </style>
+</head>
+<body data-theme="philosophy">
+  <!-- Progress Bar -->
+  <div class="progress-bar"></div>
+
+  <!-- Starfield canvas -->
+  <canvas id="canvas-bg"></canvas>
+
+  <!-- Moon atmosphere -->
+  <div class="moon-orb"></div>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <a class="nav-logo" href="../index.html">
+      <!-- Mini sigil SVG -->
+      <svg class="nav-sigil" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" width="38" height="38">
+        <circle cx="19" cy="19" r="17.5" stroke="rgba(200,164,74,0.35)" stroke-width="0.8"/>
+        <circle cx="19" cy="19" r="13" stroke="rgba(200,164,74,0.15)" stroke-width="0.5"/>
+        <!-- Crown 王 motif -->
+        <line x1="11" y1="24" x2="27" y2="24" stroke="#C8A44A" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="19" y1="24" x2="19" y2="14" stroke="#C8A44A" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="11" y1="19" x2="27" y2="19" stroke="rgba(200,164,74,0.5)" stroke-width="0.8" stroke-linecap="round"/>
+        <!-- Divine dots -->
+        <circle cx="11" cy="14" r="1.2" fill="rgba(200,164,74,0.6)"/>
+        <circle cx="19" cy="12" r="1.5" fill="#C8A44A"/>
+        <circle cx="27" cy="14" r="1.2" fill="rgba(200,164,74,0.6)"/>
+        <!-- Libra balance hint -->
+        <line x1="15" y1="27" x2="23" y2="27" stroke="rgba(200,164,74,0.3)" stroke-width="0.6"/>
+        <line x1="19" y1="24" x2="19" y2="27" stroke="rgba(200,164,74,0.25)" stroke-width="0.6"/>
+      </svg>
+      <span class="nav-logo-text">王正</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="../index.html#blog">博文</a></li>
+      <li><a href="../index.html#knowledge">知识库</a></li>
+      <li><a href="../index.html#about">关于我</a></li>
+    </ul>
+  </nav>
+
+  <!-- Table of Contents -->
+  <div class="toc-container">
+    <div class="toc-toggle"></div>
+    <div class="toc-menu">
+      <div class="toc-title">文章目录</div>
+      <ul class="toc-list">
+        <li class="toc-item"><a href="#intro" class="toc-link">什么是第一性原理思维</a></li>
+        <li class="toc-item"><a href="#origin" class="toc-link">第一性原理的起源</a></li>
+        <li class="toc-item"><a href="#application" class="toc-link">如何应用第一性原理</a></li>
+        <li class="toc-item"><a href="#examples" class="toc-link">现实中的应用案例</a></li>
+        <li class="toc-item"><a href="#challenges" class="toc-link">应用的挑战</a></li>
+        <li class="toc-item"><a href="#conclusion" class="toc-link">结论与思考</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Selection Popup -->
+  <div class="selection-popup">
+    <div class="popup-btn" id="copyBtn">摘录</div>
+    <div class="popup-btn" id="shareBtn">分享</div>
+  </div>
+
+  <!-- Post Container -->
+  <div class="post-container">
+    <!-- Post Header -->
+    <div class="post-header">
+      <div class="post-category">思维方法</div>
+      <h1 class="post-title">第一性原理思维：从本质出发的思考方法</h1>
+      <div class="post-meta">
+        <div class="post-date">
+          <span>📅</span>
+          <span>2025-02-28</span>
+        </div>
+        <div class="post-author">
+          <span>👑</span>
+          <span>王正</span>
+        </div>
+      </div>
+      <div class="post-divider"></div>
+    </div>
+
+    <!-- Post Content -->
+    <div class="post-content">
+      <p id="intro">在这个信息爆炸的时代，我们每天都被无数的观点、方法和技巧所包围。面对复杂的问题，我们往往习惯于依赖现有的经验、传统的思维模式或者他人的建议。然而，真正的创新和深刻的理解往往来自于对问题本质的追问，这就是第一性原理思维的核心所在。</p>
+
+      <p>第一性原理思维要求我们剥去事物的表象，直达其最基本的构成要素，然后从这些基本要素出发，重新构建我们的理解和解决方案。这种思维方式不仅能够帮助我们打破思维定势，还能够让我们发现隐藏在复杂现象背后的简单真相。</p>
+
+      <h2 id="origin">第一性原理的起源</h2>
+
+      <p>第一性原理的概念可以追溯到古希腊哲学家亚里士多德，他在《形而上学》中提出：「在每一系统的探索中，存在第一原理，是一个最基本的命题或假设，不能被省略或删除，也不能被违反。」</p>
+
+      <p>在现代科学中，第一性原理通常指的是那些不需要从其他原理推导出来的基本原理。例如，在物理学中，牛顿运动定律和爱因斯坦的相对论都可以被视为第一性原理。这些原理是构建整个物理学体系的基础，它们本身不需要被证明，而是被当作公理来接受。</p>
+
+      <blockquote>
+        「我相信，通过从第一性原理开始推理，你可以得出违反直觉的新想法，而不是通过类推得出。」
+        <br>— 埃隆·马斯克
+      </blockquote>
+
+      <h2 id="application">如何应用第一性原理</h2>
+
+      <p>应用第一性原理思维的过程通常包括以下几个步骤：</p>
+
+      <p>首先，识别并定义当前的问题或挑战。这需要我们明确问题的边界和目标，避免在模糊的问题上浪费时间。</p>
+
+      <p>其次，分解问题，将其拆解为最基本的组成部分。这就像是将一台复杂的机器拆解成一个个零件，以便我们能够更清楚地理解每个部分的功能和它们之间的关系。</p>
+
+      <p>然后，质疑每一个假设。我们需要挑战那些我们认为是理所当然的事情，询问它们是否真的成立，是否有更好的替代方案。</p>
+
+      <p>最后，从基本原理出发，重新构建解决方案。这可能意味着完全抛弃现有的方法，从零开始设计一个全新的解决方案。</p>
+
+      <h2 id="examples">现实中的应用案例</h2>
+
+      <p>第一性原理思维在许多领域都有成功的应用案例。例如，埃隆·马斯克在设计特斯拉电动汽车时，并没有遵循传统汽车制造商的思路，而是从电池的基本组成成分出发，重新思考电池的设计和成本。通过这种方法，他成功地将电池的成本降低了一半以上，使得电动汽车变得更加经济可行。</p>
+
+      <p>同样，在SpaceX的火箭设计中，马斯克也应用了第一性原理思维。传统的火箭发射成本之所以高昂，很大程度上是因为火箭是一次性使用的。马斯克从这个基本问题出发，提出了可重复使用火箭的概念，这一创新极大地降低了太空探索的成本。</p>
+
+      <p>在科学研究中，第一性原理计算方法也是一种重要的工具。这种方法基于量子力学的基本原理，通过计算分子和材料的电子结构，来预测它们的性质和行为，而不需要依赖实验数据。</p>
+
+      <h2 id="challenges">应用的挑战</h2>
+
+      <p>尽管第一性原理思维具有强大的威力，但它也面临着一些挑战。首先，应用第一性原理思维需要深厚的专业知识和对基本原理的深刻理解。如果我们对领域的基本原理没有足够的认识，就很难正确地应用这种思维方式。</p>
+
+      <p>其次，从第一性原理出发思考问题往往需要更多的时间和精力。相比于依赖现有的经验和模式，从零开始构建解决方案显然更加困难和耗时。</p>
+
+      <p>此外，第一性原理思维可能会导致与传统观念相悖的结论，这可能会受到来自他人的质疑和反对。因此，应用这种思维方式需要勇气和坚持，需要我们相信自己的推理能力，即使面对普遍的质疑。</p>
+
+      <h2 id="conclusion">结论与思考</h2>
+
+      <p>第一性原理思维是一种强大的思考工具，它能够帮助我们突破思维的局限，发现创新的解决方案。通过回归事物的本质，我们能够看到其他人看不到的机会，解决其他人解决不了的问题。</p>
+
+      <p>然而，我们也应该认识到，第一性原理思维并不是万能的。在某些情况下，依赖现有的经验和模式可能更加高效和实用。因此，我们需要根据具体的情况，灵活地选择合适的思维方式。</p>
+
+      <p>最终，真正的智慧在于能够在第一性原理思维和类比思维之间取得平衡，既能够深入本质，又能够借鉴经验。只有这样，我们才能在复杂多变的世界中，做出正确的判断和决策。</p>
+
+      <p>作为一个追求卓越的思考者，我们应该不断地训练自己的第一性原理思维能力，学会从本质出发思考问题，这样我们才能在各自的领域中取得真正的突破和创新。</p>
+    </div>
+
+    <!-- Next Post -->
+    <div class="next-post">
+      <div class="next-post-title">下一篇</div>
+      <a href="#" class="next-post-card">
+        <div class="next-post-category">正义与哲学</div>
+        <h3 class="next-post-card-title">正义的尺度：天秤座的道德哲学</h3>
+        <p class="next-post-excerpt">正义是一个永恒的哲学命题，而天秤座的象征意义为我们提供了一种独特的视角。本文探讨了正义的本质、实现正义的路径以及在现代社会中的应用。</p>
+        <div class="next-post-meta">
+          <span>2025-02-14</span>
+          <span class="next-post-arrow">→</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-brand">月之华章 · 序曲</div>
+    <div class="footer-copy">
+      <p>王正 · WANG ZHENG</p>
+      <p style="margin-top: 6px; font-size: 9px; letter-spacing: 0.25em;">我之所及，皆是疆土</p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+  <script>
+    // ---- Progress Bar ----
+    function initProgressBar() {
+      const progressBar = document.querySelector('.progress-bar');
+      
+      window.addEventListener('scroll', () => {
+        const totalHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const progress = (window.scrollY / totalHeight) * 100;
+        progressBar.style.width = progress + '%';
+      });
+    }
+
+    // ---- Paragraph Reveal ----
+    function initParagraphReveal() {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      });
+
+      document.querySelectorAll('.post-content p').forEach(p => {
+        observer.observe(p);
+      });
+    }
+
+    // ---- Table of Contents ----
+    function initTOC() {
+      const tocToggle = document.querySelector('.toc-toggle');
+      const tocMenu = document.querySelector('.toc-menu');
+      const tocLinks = document.querySelectorAll('.toc-link');
+
+      tocToggle.addEventListener('click', () => {
+        tocMenu.classList.toggle('active');
+      });
+
+      // Close TOC when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!tocToggle.contains(e.target) && !tocMenu.contains(e.target)) {
+          tocMenu.classList.remove('active');
+        }
+      });
+
+      // Smooth scroll to sections
+      tocLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetId = link.getAttribute('href');
+          const targetElement = document.querySelector(targetId);
+          
+          if (targetElement) {
+            window.scrollTo({
+              top: targetElement.offsetTop - 100,
+              behavior: 'smooth'
+            });
+            tocMenu.classList.remove('active');
+          }
+        });
+      });
+    }
+
+    // ---- Selection Popup ----
+    function initSelectionPopup() {
+      const popup = document.querySelector('.selection-popup');
+      const copyBtn = document.getElementById('copyBtn');
+      const shareBtn = document.getElementById('shareBtn');
+
+      document.addEventListener('mouseup', (e) => {
+        const selection = window.getSelection();
+        
+        if (selection.toString().length > 0) {
+          const range = selection.getRangeAt(0);
+          const rect = range.getBoundingClientRect();
+          
+          popup.style.left = (rect.left + rect.width / 2 - popup.offsetWidth / 2) + 'px';
+          popup.style.top = (rect.top - popup.offsetHeight - 10) + 'px';
+          popup.classList.add('active');
+        } else {
+          popup.classList.remove('active');
+        }
+      });
+
+      // Close popup when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!popup.contains(e.target) && !window.getSelection().toString()) {
+          popup.classList.remove('active');
+        }
+      });
+
+      // Copy to clipboard
+      copyBtn.addEventListener('click', () => {
+        const selection = window.getSelection().toString();
+        navigator.clipboard.writeText(selection).then(() => {
+          alert('已复制到剪贴板');
+          popup.classList.remove('active');
+        });
+      });
+
+      // Share functionality
+      shareBtn.addEventListener('click', () => {
+        const selection = window.getSelection().toString();
+        const url = window.location.href;
+        const text = `${selection}\n\n阅读全文：${url}`;
+        
+        if (navigator.share) {
+          navigator.share({
+            title: document.title,
+            text: text,
+            url: url
+          });
+        } else {
+          navigator.clipboard.writeText(text).then(() => {
+            alert('分享内容已复制到剪贴板');
+          });
+        }
+        
+        popup.classList.remove('active');
+      });
+    }
+
+    // ---- Initialize all functions ----
+    document.addEventListener('DOMContentLoaded', () => {
+      initProgressBar();
+      initParagraphReveal();
+      initTOC();
+      initSelectionPopup();
+    });
+  </script>
+</body>
+</html>
